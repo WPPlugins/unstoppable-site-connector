@@ -4,7 +4,7 @@ Donate link: https://unstoppablesolutions.app/donate
 Tags: manage multiple sites, updates, maintenance, remote management, agency
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 0.5.5
+Stable tag: 0.6.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,6 +20,8 @@ Unstoppable Site Connector links this site to an **Unstoppable Site Manager** da
 * install, activate, deactivate and delete plugins;
 * open this site's admin area already signed in (one-click sign-in, can be turned off);
 * build a monthly care report from this site's activity log.
+
+https://www.youtube.com/watch?v=8KX296h_x2U
 
 **How the connection is protected**
 
@@ -42,6 +44,8 @@ For the strongest protection, allow only your dashboard's address, and switch of
 For extra hardening, set the allowed addresses in wp-config.php so they can't be changed from wp-admin at all: `define( 'USCN_ALLOWED_IPS', '203.0.113.10' );`. If this site is behind a proxy such as Cloudflare and your host doesn't pass on the real address, tell the plugin which header holds it: `define( 'USCN_CLIENT_IP_HEADER', 'HTTP_CF_CONNECTING_IP' );` (only when the site can only be reached through that proxy).
 
 Previously released as FM Connector. Installing Unstoppable Site Connector on a site that has FM Connector takes over its connection (no re-pairing); you can then deactivate and delete FM Connector.
+
+**Bulk connect.** A dashboard owner can download a copy of this plugin made for their dashboard (Add Site > Connect many sites at once) and install it on many sites with a bulk tool. Such a copy connects its site to that dashboard by itself, using a time-limited pass, and the site's settings screen says so. A normal copy from WordPress.org never connects anywhere on its own.
 
 == Installation ==
 
@@ -81,6 +85,9 @@ Your host requires FTP details to change files, so remote updates can't run. Ask
 
 == Changelog ==
 
+= 0.6.0 =
+* Bulk connect: a copy of this plugin made by your dashboard connects its site to that dashboard by itself, so many sites can be connected at once with a bulk install tool.
+
 = 0.5.5 =
 * WordPress.org review fixes: plugin files are only installed from WordPress.org or the connected dashboard; FM Connector is no longer switched off automatically; connecting now asks you to confirm what it allows; the WordPress version is read without loading a core file.
 
@@ -112,6 +119,9 @@ Your host requires FTP details to change files, so remote updates can't run. Ask
 * Renamed from FM Connector to Unstoppable Site Connector. Takes over FM Connector's connection, settings and activity log, then removes FM Connector.
 
 == Upgrade Notice ==
+
+= 0.6.0 =
+Adds bulk connect for dashboards moving many sites at once. Nothing changes for sites that are already connected.
 
 = 0.5.0 =
 New security settings: lock this site to your dashboard's address, choose what the dashboard may do, and get alert emails.

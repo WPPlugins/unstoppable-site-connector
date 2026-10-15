@@ -313,6 +313,44 @@ final class USCN_Admin {
 				<div class="notice notice-success"><p><?php esc_html_e( 'One-click login settings saved.', 'unstoppable-site-connector' ); ?></p></div>
 			<?php endif; ?>
 
+			<?php
+			$enroll = USCN_Enroll::state();
+			$econf  = USCN_Enroll::config();
+			?>
+			<?php if ( ! empty( $enroll['done'] ) && USCN_Auth::is_paired() ) : ?>
+				<div class="notice notice-info"><p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: dashboard name, 2: date. */
+							__( 'This site was connected automatically to the dashboard "%1$s" on %2$s, using a bulk-connect copy of this plugin installed by its administrator. That dashboard can now manage this site; limit what it may do under Security below, or click Disconnect.', 'unstoppable-site-connector' ),
+							$enroll['dashboard'],
+							wp_date( get_option( 'date_format' ), (int) $enroll['time'] )
+						)
+					);
+					?>
+				</p></div>
+			<?php elseif ( $econf && ! USCN_Auth::is_paired() ) : ?>
+				<div class="notice notice-warning"><p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: dashboard name. */
+							__( 'This copy of the plugin was made to connect itself to the dashboard "%s".', 'unstoppable-site-connector' ),
+							isset( $econf['dashboard'] ) ? $econf['dashboard'] : ''
+						)
+					);
+					echo ' ';
+					if ( ! empty( $enroll['error'] ) ) {
+						/* translators: %s: error message. */
+						echo esc_html( sprintf( __( 'It has not managed to yet: %s', 'unstoppable-site-connector' ), $enroll['error'] ) );
+					} else {
+						esc_html_e( 'It will do so in the background within a few minutes.', 'unstoppable-site-connector' );
+					}
+					?>
+				</p></div>
+			<?php endif; ?>
+
 			<?php if ( USCN_Migrate::legacy_left() && current_user_can( 'delete_plugins' ) ) : ?>
 				<div class="notice notice-info"><p>
 					<?php esc_html_e( 'This plugin has taken over FM Connector\'s connection and settings. FM Connector is no longer needed: deactivate and delete it.', 'unstoppable-site-connector' ); ?>
