@@ -32,6 +32,9 @@ final class USCN_Updater {
 
 		// Make sure the upgrader sees the newest packages.
 		USCN_Status::refresh_update_data();
+		// WordPress's upgraders delete these lists afterwards; keep them so the result needs no second online check.
+		$known_plugins = get_site_transient( 'update_plugins' );
+		$known_themes  = get_site_transient( 'update_themes' );
 
 		$plugins = array();
 		$themes  = array();
@@ -59,14 +62,56 @@ final class USCN_Updater {
 			$results[] = self::update_core();
 		}
 
-		// Log what changed, then re-check with wordpress.org.
+		// Log what changed. The update lists were fresh a moment ago: put them back without what is now
+		// up to date, instead of asking wordpress.org and every premium updater a second time (each round
+		// holds this request, and its database connection, open). A WordPress update still re-checks.
 		USCN_Activity::diff_and_log();
-		$status = USCN_Status::collect( true );
+		if ( $core ) {
+			$status = USCN_Status::collect( true );
+		} else {
+			self::restore_list( 'update_plugins', $known_plugins, get_plugins(), 'Version' );
+			self::restore_list( 'update_themes', $known_themes, wp_get_themes(), 'Version' );
+			$status = USCN_Status::collect( false );
+		}
 
 		return array(
 			'results' => $results,
 			'status'  => $status,
 		);
+	}
+
+	/**
+	 * Put an update list back after an upgrade, dropping items whose installed version has caught up.
+	 *
+	 * @param string $transient update_plugins | update_themes
+	 * @param mixed  $known     The list as it was before the upgrade.
+	 * @param array  $installed get_plugins() or wp_get_themes().
+	 */
+	private static function restore_list( $transient, $known, $installed, $version_key ) {
+		if ( ! is_object( $known ) ) {
+			return; // Nothing known: leave WordPress's own state alone.
+		}
+		$current = get_site_transient( $transient );
+		if ( is_object( $current ) && ! empty( $current->last_checked ) && ( empty( $known->last_checked ) || $current->last_checked > $known->last_checked ) ) {
+			return; // Something checked again since (another plugin, or WordPress): keep the newer list.
+		}
+		$known->response = isset( $known->response ) && is_array( $known->response ) ? $known->response : array();
+		foreach ( $known->response as $key => $u ) {
+			$new  = is_object( $u ) ? ( isset( $u->new_version ) ? $u->new_version : '' ) : ( isset( $u['new_version'] ) ? $u['new_version'] : '' );
+			$item = isset( $installed[ $key ] ) ? $installed[ $key ] : null;
+			if ( ! $item ) {
+				unset( $known->response[ $key ] ); // Removed meanwhile.
+				continue;
+			}
+			$have = is_object( $item ) ? $item->get( $version_key ) : ( isset( $item[ $version_key ] ) ? $item[ $version_key ] : '' );
+			if ( '' !== $new && '' !== (string) $have && version_compare( (string) $have, (string) $new, '>=' ) ) {
+				unset( $known->response[ $key ] ); // Updated: no longer pending.
+				if ( isset( $known->checked ) && is_array( $known->checked ) ) {
+					$known->checked[ $key ] = (string) $have;
+				}
+			}
+		}
+		set_site_transient( $transient, $known );
 	}
 
 	private static function update_plugins( array $files ) {

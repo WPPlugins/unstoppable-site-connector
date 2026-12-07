@@ -176,7 +176,7 @@ final class USCN_Status {
 				);
 			}
 		}
-		$counts = count_users();
+		$counts = self::user_counts();
 		$posts  = array();
 		foreach ( array( 'post', 'page' ) as $type ) {
 			$c              = wp_count_posts( $type );
@@ -217,6 +217,15 @@ final class USCN_Status {
 			'posts'  => $posts,
 			'recent' => $recent,
 		);
+	}
+
+	/** count_users() scans every account's roles; one status needs it twice, so count once per request. */
+	private static function user_counts() {
+		static $counts = null;
+		if ( null === $counts ) {
+			$counts = count_users();
+		}
+		return $counts;
 	}
 
 	private static function core() {
@@ -280,7 +289,7 @@ final class USCN_Status {
 
 	private static function environment() {
 		global $wpdb;
-		$users  = count_users();
+		$users  = self::user_counts();
 		$admins = isset( $users['avail_roles']['administrator'] ) ? (int) $users['avail_roles']['administrator'] : 0;
 
 		return array(
